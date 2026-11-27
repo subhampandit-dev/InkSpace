@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign In — InkSpace</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+
+    <script src="js/auth.js" defer></script>
+</head>
+<body class="auth-body">
+
+    <main class="auth-layout">
+
+        <!-- Brand Panel -->
+        <aside class="auth-visual">
+
+            <a href="index.html" class="logo auth-logo">
+                inkspace<span>.</span>
+            </a>
+
+            <div class="visual-art" aria-hidden="true">
+                <div class="visual-circle"></div>
+                <div class="visual-leaf"></div>
+                <div class="visual-leaf leaf-two"></div>
+            </div>
+
+            <div class="visual-content">
+                <span class="eyebrow">YOUR STORY BEGINS HERE</span>
+
+                <h1>
+                    Find your<br>
+                    <em>writing space.</em>
+                </h1>
+
+                <p>
+                    A place for meaningful ideas, endless curiosity,
+                    and the freedom to express yourself.
+                </p>
+            </div>
+
+            <div class="visual-footer">
+                Read deeply. Think freely. Write boldly.
+            </div>
+
+        </aside>
+
+        <!-- Login Panel -->
+        <section class="auth-panel">
+
+            <a href="index.html" class="back-link">
+                ← Back to home
+            </a>
+
+            <div class="auth-form-wrapper">
+
+                <div class="auth-heading">
+                    <span class="eyebrow">GOOD TO SEE YOU</span>
+
+                    <h2>Welcome back<span>.</span></h2>
+
+                    <p>Your next great story awaits.</p>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            maxlength="254"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="password"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-message" id="formMessage"
+                        role="status" hidden>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-submit">
+                        Sign in →
+                    </button>
+
+                    <p class="demo-note">
+                        Frontend preview — account authentication
+                        will be available in a later module.
+                    </p>
+
+                </form>
+
+                <p class="auth-switch">
+                    New to InkSpace?
+                    <a href="register.html">Create an account</a>
+                </p>
+
+            </div>
+
+            <footer class="auth-footer">
+                © <span class="current-year"></span> InkSpace.
+                A space for stories.
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

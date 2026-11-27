@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account — InkSpace</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+
+    <script src="js/auth.js" defer></script>
+</head>
+<body class="auth-body">
+
+    <main class="auth-layout">
+
+        <!-- Brand Panel -->
+        <aside class="auth-visual register-visual">
+
+            <a href="index.html" class="logo auth-logo">
+                inkspace<span>.</span>
+            </a>
+
+            <div class="visual-art" aria-hidden="true">
+                <div class="visual-circle"></div>
+                <div class="visual-leaf"></div>
+                <div class="visual-leaf leaf-two"></div>
+            </div>
+
+            <div class="visual-content">
+                <span class="eyebrow">MAKE YOUR MARK</span>
+
+                <h1>
+                    Every voice<br>
+                    <em>deserves a space.</em>
+                </h1>
+
+                <p>
+                    Turn your thoughts into stories.
+                    Join a community that believes in the power of words.
+                </p>
+            </div>
+
+            <div class="visual-footer">
+                Your ideas. Your perspective. Your InkSpace.
+            </div>
+
+        </aside>
+
+        <!-- Registration Panel -->
+        <section class="auth-panel">
+
+            <a href="index.html" class="back-link">
+                ← Back to home
+            </a>
+
+            <div class="auth-form-wrapper">
+
+                <div class="auth-heading">
+                    <span class="eyebrow">START YOUR JOURNEY</span>
+
+                    <h2>Join InkSpace<span>.</span></h2>
+
+                    <p>Make room for your ideas and imagination.</p>
+                </div>
+
+                <form id="registerForm" class="auth-form">
+
+                    <div class="form-group">
+                        <label for="fullName">Full name</label>
+
+                        <input
+                            type="text"
+                            id="fullName"
+                            name="fullName"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            minlength="2"
+                            maxlength="80"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            maxlength="254"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                maxlength="128"
+                                aria-describedby="passwordHint strengthText"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="password"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                Show
+                            </button>
+                        </div>
+
+                        <div class="password-strength">
+                            <div class="strength-track">
+                                <div id="strengthBar"></div>
+                            </div>
+
+                            <small id="strengthText" aria-live="polite">
+                                Password strength
+                            </small>
+                        </div>
+
+                        <small class="field-hint" id="passwordHint">
+                            Use at least 8 characters. Longer,
+                            unique passwords are recommended.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">
+                            Confirm password
+                        </label>
+
+                        <div class="password-field">
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Re-enter your password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="confirmPassword"
+                                aria-label="Show confirm password"
+                                aria-pressed="false"
+                            >
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-message" id="formMessage"
+                        role="status" hidden>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-submit">
+                        Create account →
+                    </button>
+
+                    <p class="demo-note">
+                        Frontend preview — no account or password
+                        will be stored.
+                    </p>
+
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="login.html">Sign in</a>
+                </p>
+
+            </div>
+
+            <footer class="auth-footer">
+                © <span class="current-year"></span> InkSpace.
+                A space for stories.
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

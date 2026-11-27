@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="InkSpace is a space for curious minds, meaningful stories and fresh perspectives.">
+
+    <title>InkSpace — A Space for Stories</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <script src="js/main.js" defer></script>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <header class="header">
+        <nav class="navbar container" aria-label="Main navigation">
+
+            <a href="index.html" class="logo">inkspace<span>.</span></a>
+
+            <button class="menu-toggle" id="menuToggle"
+                aria-label="Toggle navigation"
+                aria-expanded="false"
+                aria-controls="navMenu">
+                ☰
+            </button>
+
+            <div class="nav-menu" id="navMenu">
+                <div class="nav-links">
+                    <a href="index.html" class="active">Home</a>
+                    <a href="#stories">Explore</a>
+                    <a href="#about">About</a>
+                </div>
+
+                <div class="nav-actions">
+                    <a href="login.html" class="login-link">Sign in</a>
+                    <a href="create-blog.html" class="btn btn-primary">
+                        Start writing ↗
+                    </a>
+                </div>
+            </div>
+
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- Hero -->
+        <section class="hero">
+            <span class="eyebrow">
+                <span class="status-dot"></span>
+                THE ART OF SHARING IDEAS
+            </span>
+
+            <h1>
+                Words that move.<br>
+                <em>Ideas that stay.</em>
+            </h1>
+
+            <p>
+                A quiet corner of the internet for curious minds,
+                meaningful stories, and fresh perspectives.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#stories" class="btn btn-primary">
+                    Explore stories ↓
+                </a>
+
+                <a href="register.html" class="btn btn-outline">
+                    Join our community
+                </a>
+            </div>
+        </section>
+
+        <!-- Featured Article -->
+        <section class="featured">
+            <div class="feature-art" aria-hidden="true">
+                <span class="art-circle"></span>
+                <span class="art-leaf"></span>
+                <span class="art-leaf second-leaf"></span>
+                <span class="art-caption">THE SLOW LIVING EDITION / 01</span>
+            </div>
+
+            <div class="featured-content">
+                <span class="eyebrow">✦ EDITOR'S PICK</span>
+
+                <span class="category-label">LIFESTYLE</span>
+
+                <h2>Finding clarity in a world that never stops.</h2>
+
+                <p>
+                    An exploration of slowing down, making space for
+                    reflection, and rediscovering what truly matters.
+                </p>
+
+                <div class="author">
+                    <div class="avatar">I</div>
+                    <div>
+                        <strong>InkSpace Editorial</strong>
+                        <small>6 min read · Featured story</small>
+                    </div>
+                </div>
+
+                <button class="text-button" id="featuredRead">
+                    Read the story ↗
+                </button>
+            </div>
+        </section>
+
+        <!-- Blog Collection -->
+        <section class="stories-section" id="stories">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">FRESH PERSPECTIVES</span>
+                    <h2>Latest stories<span>.</span></h2>
+                    <p>Thoughtfully written. Worth your time.</p>
+                </div>
+
+                <div class="search-box">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search" id="searchInput"
+                        placeholder="Search stories..."
+                        aria-label="Search stories">
+                </div>
+            </div>
+
+            <div class="filters" id="categoryFilters">
+                <button class="filter-btn active" data-category="All"
+                    aria-pressed="true">All stories</button>
+                <button class="filter-btn" data-category="Technology"
+                    aria-pressed="false">Technology</button>
+                <button class="filter-btn" data-category="Design"
+                    aria-pressed="false">Design</button>
+                <button class="filter-btn" data-category="Lifestyle"
+                    aria-pressed="false">Lifestyle</button>
+                <button class="filter-btn" data-category="Productivity"
+                    aria-pressed="false">Productivity</button>
+                <button class="filter-btn" data-category="Travel"
+                    aria-pressed="false">Travel</button>
+            </div>
+
+            <p class="result-count" id="resultCount" aria-live="polite"></p>
+
+            <div class="blog-grid" id="blogGrid"></div>
+
+            <div class="empty-state" id="emptyState" hidden>
+                <h3>No stories found.</h3>
+                <p>Try a different keyword or category.</p>
+                <button class="btn btn-outline" id="resetFilters">
+                    Clear filters
+                </button>
+            </div>
+
+        </section>
+
+        <!-- Community Section -->
+        <section class="community" id="about">
+            <span class="eyebrow">YOUR VOICE MATTERS</span>
+
+            <h2>Everyone has a story.<br><em>What's yours?</em></h2>
+
+            <p>
+                Join a community of thinkers, creators, and storytellers.
+                Share your ideas with the world.
+            </p>
+
+            <a href="register.html" class="btn btn-light">
+                Become a writer ↗
+            </a>
+        </section>
+
+    </main>
+
+    <!-- Article Preview -->
+    <dialog class="article-dialog" id="articleDialog">
+        <button class="close-dialog" id="closeDialog"
+            aria-label="Close article">×</button>
+
+        <div id="articleContent"></div>
+    </dialog>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <a href="index.html" class="logo">inkspace<span>.</span></a>
+                <p>A space for stories that matter.</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="#stories">Explore</a>
+                <a href="#about">About</a>
+                <a href="dashboard.html">Dashboard</a>
+            </div>
+
+            <p>© <span id="currentYear"></span> InkSpace.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

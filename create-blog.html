@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Writing Studio — InkSpace</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/editor.css">
+
+    <script src="js/editor.js" defer></script>
+</head>
+<body class="editor-body">
+
+    <!-- Editor Navigation -->
+    <header class="editor-header">
+
+        <div class="editor-navbar">
+
+            <div class="editor-brand">
+                <a href="index.html" class="logo">
+                    inkspace<span>.</span>
+                </a>
+
+                <a href="dashboard.html" class="editor-back">
+                    ← Dashboard
+                </a>
+            </div>
+
+            <div class="editor-actions">
+
+                <span class="save-status" id="saveStatus"
+                    role="status">
+                    Draft workspace
+                </span>
+
+                <button type="button" class="btn btn-outline"
+                    id="previewBtn">
+                    Preview
+                </button>
+
+                <button type="button" class="btn btn-outline"
+                    id="saveDraftBtn">
+                    Save draft
+                </button>
+
+                <button type="button" class="btn btn-primary"
+                    id="publishBtn">
+                    Publish ↗
+                </button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main class="editor-container">
+
+        <!-- Page Introduction -->
+        <section class="editor-heading">
+
+            <span class="eyebrow">THE WRITING STUDIO</span>
+
+            <h1>Bring your ideas <em>to life.</em></h1>
+
+            <p>
+                A blank page is the beginning of something beautiful.
+            </p>
+
+        </section>
+
+        <form id="blogForm" class="editor-layout">
+
+            <!-- Main Writing Workspace -->
+            <section class="writing-panel">
+
+                <!-- Cover Image -->
+                <div class="cover-upload" id="coverUpload">
+
+                    <input
+                        type="file"
+                        id="coverInput"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                    >
+
+                    <label for="coverInput" class="upload-label"
+                        id="uploadLabel" tabindex="0">
+
+                        <span class="upload-icon">▧</span>
+
+                        <strong>Add a cover image</strong>
+
+                        <small>
+                            JPG, PNG or WEBP · Maximum 1 MB
+                        </small>
+
+                    </label>
+
+                    <img id="coverPreview"
+                        alt="Story cover preview" hidden>
+
+                    <button type="button" class="remove-cover"
+                        id="removeCover" hidden>
+                        Remove image
+                    </button>
+
+                </div>
+
+                <!-- Article Title -->
+                <div class="title-field">
+
+                    <label for="blogTitle" class="visually-hidden">
+                        Story title
+                    </label>
+
+                    <input
+                        type="text"
+                        id="blogTitle"
+                        placeholder="Your story title..."
+                        maxlength="120"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <span id="titleCount">0 / 120</span>
+
+                </div>
+
+                <!-- Formatting Toolbar -->
+                <div class="format-toolbar"
+                    role="toolbar" aria-label="Text formatting">
+
+                    <button type="button" data-format="bold"
+                        title="Bold" aria-label="Bold">
+                        <strong>B</strong>
+                    </button>
+
+                    <button type="button" data-format="italic"
+                        title="Italic" aria-label="Italic">
+                        <em>I</em>
+                    </button>
+
+                    <span class="toolbar-divider"></span>
+
+                    <button type="button" data-format="h1"
+                        title="Heading 1">H1</button>
+
+                    <button type="button" data-format="h2"
+                        title="Heading 2">H2</button>
+
+                    <span class="toolbar-divider"></span>
+
+                    <button type="button" data-format="list"
+                        title="Bullet list" aria-label="Bullet list">
+                        ☷
+                    </button>
+
+                    <button type="button" data-format="quote"
+                        title="Quote" aria-label="Quote">
+                        ❝
+                    </button>
+
+                    <button type="button" data-format="line"
+                        title="Divider" aria-label="Divider">
+                        —
+                    </button>
+
+                    <span class="toolbar-caption">
+                        Markdown editor
+                    </span>
+
+                </div>
+
+                <!-- Article Content -->
+                <label for="blogContent" class="visually-hidden">
+                    Story content
+                </label>
+
+                <textarea
+                    id="blogContent"
+                    placeholder="Every great story begins somewhere..."
+                    maxlength="50000"
+                    required
+                ></textarea>
+
+                <!-- Writing Metrics -->
+                <div class="editor-metrics">
+
+                    <div>
+                        <span id="wordCount">0 words</span>
+                        <span>·</span>
+                        <span id="readingTime">0 min read</span>
+                    </div>
+
+                    <span id="characterCount">0 characters</span>
+
+                </div>
+
+            </section>
+
+            <!-- Story Settings -->
+            <aside class="editor-settings">
+
+                <section class="settings-card">
+
+                    <h2>Story settings<span>.</span></h2>
+
+                    <p>Give your story a little context.</p>
+
+                    <div class="editor-field">
+
+                        <label for="blogCategory">Category</label>
+
+                        <select id="blogCategory" required>
+
+                            <option value="">Select a category</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Design">Design</option>
+                            <option value="Lifestyle">Lifestyle</option>
+                            <option value="Productivity">Productivity</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Education">Education</option>
+                            <option value="Other">Other</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="editor-field">
+
+                        <label for="blogDescription">
+                            Short description
+                        </label>
+
+                        <textarea
+                            id="blogDescription"
+                            placeholder="Introduce your story..."
+                            maxlength="200"
+                            rows="4"
+                            required
+                        ></textarea>
+
+                        <small id="descriptionCount">
+                            0 / 200 characters
+                        </small>
+
+                    </div>
+
+                    <div class="publication-status">
+
+                        <span class="status-dot"></span>
+
+                        <span id="publicationStatus">
+                            Unpublished draft
+                        </span>
+
+                    </div>
+
+                </section>
+
+                <!-- Writing Tip -->
+                <section class="writing-tip">
+
+                    <span class="eyebrow">THE WRITER'S NOTEBOOK</span>
+
+                    <h3>Write first.<br><em>Edit later.</em></h3>
+
+                    <p>
+                        Focus on getting your ideas onto the page.
+                        Perfect words can come later.
+                    </p>
+
+                </section>
+
+                <p class="editor-demo-note">
+                    Module 01 preview. Stories are saved locally
+                    in this browser, not to a server.
+                </p>
+
+            </aside>
+
+        </form>
+
+        <footer class="editor-footer">
+
+            <span>© <span id="editorYear"></span> InkSpace.</span>
+
+            <span>Designed for curious minds.</span>
+
+        </footer>
+
+    </main>
+
+    <!-- Article Preview -->
+    <dialog class="article-dialog editor-dialog" id="previewDialog">
+
+        <button type="button" class="close-dialog"
+            id="closePreview" aria-label="Close preview">
+            ×
+        </button>
+
+        <div id="previewContent"></div>
+
+    </dialog>
+
+    <!-- Notifications -->
+    <div class="editor-toast" id="editorToast"
+        role="status" hidden>
+    </div>
+
+</body>
+</html>
