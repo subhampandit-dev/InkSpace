@@ -1,27 +1,49 @@
 
 // ==================================
 // InkSpace — Authentication Controller
-// Module 03: MongoDB Integration
+// Module 04: JWT Authentication
 // ==================================
 
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 
+// ==================================
 // Email Validation
+// ==================================
 
 function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// ==================================
 // Remove Sensitive User Information
+// ==================================
 
 function sanitizeUser(user) {
     return {
-        id: user.id,
+        id: user._id.toString(),
         fullName: user.fullName,
         email: user.email,
         createdAt: user.createdAt
     };
+}
+
+// ==================================
+// Generate JWT Token
+// ==================================
+
+function generateToken(userId) {
+
+    if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET is not configured.");
+    }
+
+    return jwt.sign(
+        { id: userId.toString() },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+    );
 }
 
 // ==================================
@@ -31,13 +53,7 @@ function sanitizeUser(user) {
 
 const registerUser = async (req, res, next) => {
     try {
-        const {
-            fullName,
-            email,
-            password
-        } = req.body || {};
-
-        // Validate Data Types
+        const { fullName, email, password } = req.body || {};
 
         if (
             typeof fullName !== "string" ||
@@ -55,10 +71,7 @@ const registerUser = async (req, res, next) => {
 
         // Validate Name
 
-        if (
-            cleanName.length < 2 ||
-            cleanName.length > 80
-        ) {
+        if (cleanName.length < 2 || cleanName.length > 80) {
             return res.status(400).json({
                 success: false,
                 message: "Full name must contain 2 to 80 characters."
@@ -89,7 +102,7 @@ const registerUser = async (req, res, next) => {
             });
         }
 
-        // Check Existing User in MongoDB
+        // Check Existing User
 
         const existingUser = await User.findOne({
             email: cleanEmail
@@ -104,20 +117,15 @@ const registerUser = async (req, res, next) => {
 
         // Hash Password
 
-        const hashedPassword = await bcrypt.hash(
-            password,
-            12
-        );
+        const hashedPassword = await bcrypt.hash(password, 12);
 
-        // Create New User
+        // Create User
 
         const newUser = new User({
             fullName: cleanName,
             email: cleanEmail,
             password: hashedPassword
         });
-
-        // Save User to MongoDB
 
         await newUser.save();
 
@@ -130,8 +138,6 @@ const registerUser = async (req, res, next) => {
         });
 
     } catch (error) {
-
-        // Handle Duplicate Email Race Condition
 
         if (error.code === 11000) {
             return res.status(409).json({
@@ -151,10 +157,7 @@ const registerUser = async (req, res, next) => {
 
 const loginUser = async (req, res, next) => {
     try {
-        const {
-            email,
-            password
-        } = req.body || {};
+        const { email, password } = req.body || {};
 
         // Validate Input
 
@@ -185,7 +188,7 @@ const loginUser = async (req, res, next) => {
             });
         }
 
-        // Find User in MongoDB
+        // Find User
 
         const user = await User.findOne({
             email: cleanEmail
@@ -212,11 +215,16 @@ const loginUser = async (req, res, next) => {
             });
         }
 
+        // Generate JWT Token
+
+        const token = generateToken(user._id);
+
         // Success Response
 
         return res.status(200).json({
             success: true,
-            message: "Credentials verified successfully.",
+            message: "Login successful.",
+            token,
             user: sanitizeUser(user)
         });
 
