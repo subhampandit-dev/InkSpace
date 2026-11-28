@@ -80,13 +80,13 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        app.listen(PORT, "127.0.0.1", () => {
+        app.listen(PORT, "0.0.0.0", () => {
             console.log("");
             console.log("================================");
             console.log("   InkSpace Backend Server");
             console.log("================================");
-            console.log(`Server: http://127.0.0.1:${PORT}`);
-            console.log(`Health: http://127.0.0.1:${PORT}/api/health`);
+            console.log(`Server: http://"0.0.0.0":${PORT}`);
+            console.log(`Health: http://"0.0.0.0":${PORT}/api/health`);
             console.log(`Environment: ${process.env.NODE_ENV}`);
             console.log("MongoDB integration enabled");
             console.log("================================");
