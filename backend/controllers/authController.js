@@ -1,11 +1,11 @@
 
 // ==================================
 // InkSpace — Authentication Controller
+// Module 03: MongoDB Integration
 // ==================================
 
 const bcrypt = require("bcryptjs");
-const { randomUUID } = require("node:crypto");
-const { users } = require("../data/store");
+const User = require("../models/user");
 
 // Email Validation
 
@@ -31,7 +31,11 @@ function sanitizeUser(user) {
 
 const registerUser = async (req, res, next) => {
     try {
-        const { fullName, email, password } = req.body || {};
+        const {
+            fullName,
+            email,
+            password
+        } = req.body || {};
 
         // Validate Data Types
 
@@ -51,7 +55,10 @@ const registerUser = async (req, res, next) => {
 
         // Validate Name
 
-        if (cleanName.length < 2 || cleanName.length > 80) {
+        if (
+            cleanName.length < 2 ||
+            cleanName.length > 80
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Full name must contain 2 to 80 characters."
@@ -82,11 +89,11 @@ const registerUser = async (req, res, next) => {
             });
         }
 
-        // Check Existing User
+        // Check Existing User in MongoDB
 
-        const existingUser = users.find(
-            (user) => user.email === cleanEmail
-        );
+        const existingUser = await User.findOne({
+            email: cleanEmail
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -97,30 +104,22 @@ const registerUser = async (req, res, next) => {
 
         // Hash Password
 
-        const hashedPassword = await bcrypt.hash(password, 12);
+        const hashedPassword = await bcrypt.hash(
+            password,
+            12
+        );
 
-        // Check Again After Async Hashing
+        // Create New User
 
-        if (users.some((user) => user.email === cleanEmail)) {
-            return res.status(409).json({
-                success: false,
-                message: "An account with this email already exists."
-            });
-        }
-
-        // Create User
-
-        const newUser = {
-            id: randomUUID(),
+        const newUser = new User({
             fullName: cleanName,
             email: cleanEmail,
-            password: hashedPassword,
-            createdAt: new Date().toISOString()
-        };
+            password: hashedPassword
+        });
 
-        // Save User
+        // Save User to MongoDB
 
-        users.push(newUser);
+        await newUser.save();
 
         // Success Response
 
@@ -131,6 +130,16 @@ const registerUser = async (req, res, next) => {
         });
 
     } catch (error) {
+
+        // Handle Duplicate Email Race Condition
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "An account with this email already exists."
+            });
+        }
+
         next(error);
     }
 };
@@ -142,7 +151,10 @@ const registerUser = async (req, res, next) => {
 
 const loginUser = async (req, res, next) => {
     try {
-        const { email, password } = req.body || {};
+        const {
+            email,
+            password
+        } = req.body || {};
 
         // Validate Input
 
@@ -160,6 +172,8 @@ const loginUser = async (req, res, next) => {
 
         const cleanEmail = email.trim().toLowerCase();
 
+        // Validate Email and Password
+
         if (
             cleanEmail.length > 254 ||
             !isValidEmail(cleanEmail) ||
@@ -171,11 +185,11 @@ const loginUser = async (req, res, next) => {
             });
         }
 
-        // Find User
+        // Find User in MongoDB
 
-        const user = users.find(
-            (item) => item.email === cleanEmail
-        );
+        const user = await User.findOne({
+            email: cleanEmail
+        });
 
         if (!user) {
             return res.status(401).json({
@@ -210,6 +224,10 @@ const loginUser = async (req, res, next) => {
         next(error);
     }
 };
+
+// ==================================
+// Export Controller Functions
+// ==================================
 
 module.exports = {
     registerUser,

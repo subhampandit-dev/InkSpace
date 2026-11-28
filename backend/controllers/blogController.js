@@ -1,11 +1,12 @@
 
 // ==================================
 // InkSpace — Blog Controller
-// Module 02: Backend Development
+// Module 03: MongoDB Integration
 // ==================================
 
-const { randomUUID } = require("node:crypto");
-const { blogs, users } = require("../data/store");
+const mongoose = require("mongoose");
+const User = require("../models/user");
+const Blog = require("../models/blog");
 
 const categories = [
     "Technology",
@@ -27,7 +28,9 @@ const themes = {
     Other: "art-sage"
 };
 
+// ==================================
 // Count Words
+// ==================================
 
 function countWords(text) {
     const cleaned = text
@@ -39,10 +42,12 @@ function countWords(text) {
         : 0;
 }
 
+// ==================================
 // Create Blog
 // POST /api/blogs
+// ==================================
 
-const createBlog = (req, res, next) => {
+const createBlog = async (req, res, next) => {
     try {
         const {
             title,
@@ -51,7 +56,8 @@ const createBlog = (req, res, next) => {
             content,
             authorId,
             coverImage = "",
-            status = "Published"
+            status = "Published",
+            draftId
         } = req.body || {};
 
         // Validate input types
@@ -62,7 +68,8 @@ const createBlog = (req, res, next) => {
             typeof description !== "string" ||
             typeof content !== "string" ||
             typeof authorId !== "string" ||
-            typeof coverImage !== "string"
+            typeof coverImage !== "string" ||
+            typeof status !== "string"
         ) {
             return res.status(400).json({
                 success: false,
@@ -76,7 +83,10 @@ const createBlog = (req, res, next) => {
 
         // Validate title
 
-        if (!cleanTitle || cleanTitle.length > 120) {
+        if (
+            !cleanTitle ||
+            cleanTitle.length > 120
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Title must contain 1 to 120 characters."
@@ -115,7 +125,7 @@ const createBlog = (req, res, next) => {
 
         const words = countWords(cleanContent);
 
-        // Validate article content
+        // Validate content
 
         if (
             cleanContent.length > 50000 ||
@@ -142,12 +152,18 @@ const createBlog = (req, res, next) => {
             });
         }
 
-        // Find author
-        // Temporary demo identity until Module 05
+        // Validate author ID
 
-        const author = users.find(
-            (user) => user.id === authorId
-        );
+        if (!mongoose.isValidObjectId(authorId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid author ID."
+            });
+        }
+
+        // Find author in MongoDB
+
+        const author = await User.findById(authorId);
 
         if (!author) {
             return res.status(404).json({
@@ -156,54 +172,73 @@ const createBlog = (req, res, next) => {
             });
         }
 
-        const now = new Date().toISOString();
+        const now = new Date();
 
-        const newBlog = {
-            id: randomUUID(),
-            title: cleanTitle,
-            category,
-            description: cleanDescription,
-            content: cleanContent,
-            coverImage,
-            authorId: author.id,
-            author: author.fullName,
-            status,
-            words,
-            readTime: `${Math.ceil(words / 200)} min read`,
-            theme: themes[category],
-            updated: now.slice(0, 10),
-            createdAt: now,
-            updatedAt: now
+        // Prepare blog document
+
+       
+        const blogData = {
+             title: cleanTitle,
+             category,
+             description: cleanDescription,
+             content: cleanContent,
+             coverImage,
+             authorId: author._id,
+             author: author.fullName,
+             status,
+             words,
+             readTime: `${Math.ceil(words / 200)} min read`,
+             theme: themes[category],
+               updated: new Date().toISOString().slice(0, 10)
         };
 
-        const draftId = req.body.draftId;      
-        if (draftId) {
-            const index = blogs.findIndex(function (blog) {
-                return blog.id === draftId &&
-                    blog.authorId === author.id &&
-                    blog.status === "Draft";
-            });
+    
 
-            if (index === -1) {
+        // Update existing draft
+
+        if (draftId) {
+
+            if (!mongoose.isValidObjectId(draftId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid draft ID."
+                });
+            }
+
+            const updatedBlog = await Blog.findOneAndUpdate(
+                {
+                    _id: draftId,
+                    authorId: author._id,
+                    status: "Draft"
+                },
+                {
+                    $set: blogData
+                },
+                {
+                    returnDocument: "after",
+                    runValidators: true
+                }
+            );
+
+            if (!updatedBlog) {
                 return res.status(404).json({
                     success: false,
                     message: "Saved draft not found."
                 });
             }
 
-            newBlog.id = blogs[index].id;
-            newBlog.createdAt = blogs[index].createdAt;
-
-            blogs[index] = newBlog;
-
-        } else {
-            blogs.unshift(newBlog);
+            return res.status(200).json({
+                success: true,
+                message: status === "Draft"
+                    ? "Draft updated successfully."
+                    : "Blog published successfully.",
+                blog: updatedBlog
+            });
         }
-        
 
+        // Create new blog in MongoDB
 
-
-
+        const newBlog = await Blog.create(blogData);
 
         return res.status(201).json({
             success: true,
@@ -218,10 +253,12 @@ const createBlog = (req, res, next) => {
     }
 };
 
+// ==================================
 // Get All Published Blogs
 // GET /api/blogs
+// ==================================
 
-const getBlogs = (req, res, next) => {
+const getBlogs = async (req, res, next) => {
     try {
         const { category, search } = req.query;
 
@@ -237,30 +274,47 @@ const getBlogs = (req, res, next) => {
             });
         }
 
-        let results = blogs.filter(
-            (blog) => blog.status === "Published"
-        );
-
-        if (category && category !== "All") {
-            results = results.filter(
-                (blog) => blog.category === category
-            );
-        }
-
-        if (search) {
-            const query = search.trim().toLowerCase();
-
-            results = results.filter((blog) => {
-                const text = [
-                    blog.title,
-                    blog.description,
-                    blog.category,
-                    blog.author
-                ].join(" ").toLowerCase();
-
-                return text.includes(query);
+        if (
+            category &&
+            category !== "All" &&
+            !categories.includes(category)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid category."
             });
         }
+
+        const filter = {
+            status: "Published"
+        };
+
+        if (category && category !== "All") {
+            filter.category = category;
+        }
+
+        if (search && search.trim()) {
+            const escapedSearch = search
+                .trim()
+                .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+            const searchRegex = new RegExp(
+                escapedSearch,
+                "i"
+            );
+
+            filter.$or = [
+                { title: searchRegex },
+                { description: searchRegex },
+                { category: searchRegex },
+                { author: searchRegex }
+            ];
+        }
+
+        // Fetch blogs from MongoDB
+
+        const results = await Blog.find(filter)
+            .sort({ createdAt: -1 });
 
         return res.status(200).json({
             success: true,
@@ -273,16 +327,26 @@ const getBlogs = (req, res, next) => {
     }
 };
 
+// ==================================
 // Get Individual Published Blog
 // GET /api/blogs/:id
+// ==================================
 
-const getBlogById = (req, res, next) => {
+const getBlogById = async (req, res, next) => {
     try {
-        const blog = blogs.find(
-            (item) =>
-                item.id === req.params.id &&
-                item.status === "Published"
-        );
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(404).json({
+                success: false,
+                message: "Blog not found."
+            });
+        }
+
+        const blog = await Blog.findOne({
+            _id: id,
+            status: "Published"
+        });
 
         if (!blog) {
             return res.status(404).json({
@@ -301,15 +365,25 @@ const getBlogById = (req, res, next) => {
     }
 };
 
-// Get stories belonging to a demo writer
+// ==================================
+// Get Author Blogs
+// GET /api/blogs/author/:authorId
+// ==================================
 
-const getAuthorBlogs = function (req, res, next) {
+const getAuthorBlogs = async (req, res, next) => {
     try {
-        const authorId = req.params.authorId;
+        const { authorId } = req.params;
 
-        const author = users.find(function (user) {
-            return user.id === authorId;
-        });
+        if (!mongoose.isValidObjectId(authorId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid author ID."
+            });
+        }
+
+        // Find author
+
+        const author = await User.findById(authorId);
 
         if (!author) {
             return res.status(404).json({
@@ -318,9 +392,11 @@ const getAuthorBlogs = function (req, res, next) {
             });
         }
 
-        const results = blogs.filter(function (blog) {
-            return blog.authorId === authorId;
-        });
+        // Fetch author's stories
+
+        const results = await Blog.find({
+            authorId: author._id
+        }).sort({ updatedAt: -1 });
 
         return res.status(200).json({
             success: true,
@@ -332,6 +408,10 @@ const getAuthorBlogs = function (req, res, next) {
         next(error);
     }
 };
+
+// ==================================
+// Export Controllers
+// ==================================
 
 module.exports = {
     createBlog,

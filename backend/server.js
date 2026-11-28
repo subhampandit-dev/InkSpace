@@ -8,6 +8,7 @@ const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
 const blogRoutes = require("./routes/blogRoutes");
+const connectDB = require("./config/db");
 
 const {
     notFound,
@@ -72,15 +73,30 @@ app.use("/api/blogs", blogRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-// Start server
 
-app.listen(PORT, "127.0.0.1", function () {
-    console.log("================================");
-    console.log("   InkSpace Backend Server");
-    console.log("================================");
-    console.log("Server: http://127.0.0.1:" + PORT);
-    console.log("Health: http://127.0.0.1:" + PORT + "/api/health");
-    console.log("Environment: " + (process.env.NODE_ENV || "development"));
-    console.log("Frontend integration enabled");
-    console.log("================================");
-});
+// Start Server After Database Connection
+
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, "127.0.0.1", () => {
+            console.log("");
+            console.log("================================");
+            console.log("   InkSpace Backend Server");
+            console.log("================================");
+            console.log(`Server: http://127.0.0.1:${PORT}`);
+            console.log(`Health: http://127.0.0.1:${PORT}/api/health`);
+            console.log(`Environment: ${process.env.NODE_ENV}`);
+            console.log("MongoDB integration enabled");
+            console.log("================================");
+            console.log("");
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
