@@ -16,6 +16,20 @@ const {
 } = require("./middleware/errorHandler");
 
 const app = express();
+
+// CORS Configuration
+const corsOptions = {
+    origin: [
+        "https://inkspace-frontend.vercel.app",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500"
+    ],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true
+};
+
+app.use(cors(corsOptions));
 const PORT = process.env.PORT || 5000;
 
 // Security configuration
