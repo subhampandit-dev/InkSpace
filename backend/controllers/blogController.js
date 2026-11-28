@@ -413,9 +413,55 @@ const getAuthorBlogs = async (req, res, next) => {
 // Export Controllers
 // ==================================
 
+// ==================================
+// Delete Blog
+// DELETE /api/blogs/:id
+// ==================================
+
+const deleteBlog = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        // Validate Blog ID
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid blog ID."
+            });
+        }
+
+        // Delete only if the logged-in user owns the blog
+
+        const deletedBlog = await Blog.findOneAndDelete({
+            _id: id,
+            authorId: req.user._id
+        });
+
+        if (!deletedBlog) {
+            return res.status(404).json({
+                success: false,
+                message: "Story not found or you are not authorized to delete it."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Story deleted successfully."
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createBlog,
     getBlogs,
     getBlogById,
-    getAuthorBlogs
+    getAuthorBlogs,
+    deleteBlog
 };
+
+    
+
